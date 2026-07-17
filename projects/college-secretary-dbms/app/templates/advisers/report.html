@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Certification of Advisees - {{ adviser }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-print-none mb-4 d-flex justify-content-between">
+        <div>
+            <a href="{{ url_for('advisers.adviser_advisees', adviser_name=adviser) }}" class="btn btn-secondary">Back to Advisees</a>
+        </div>
+        <div>
+            <button type="button" class="btn btn-info me-2" data-bs-toggle="modal" data-bs-target="#editSignatoryModal">
+                Edit Signatory
+            </button>
+            <button onclick="window.print();" class="btn btn-primary">Print Certification</button>
+        </div>
+    </div>
+
+    <!-- Edit Signatory Modal -->
+    <div class="modal fade d-print-none" id="editSignatoryModal" tabindex="-1" aria-labelledby="editSignatoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editSignatoryModalLabel">Edit Signatory</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">College Secretary Name</label>
+                        <input type="text" id="secretaryNameInput" class="form-control" value="{{ signatories.collegesec }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" id="secretaryTitleInput" class="form-control" value="{{ signatories.sectitle }}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="updateSignatory()">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="certification-document bg-white p-5 mx-auto" style="max-width: 800px; color: #333; line-height: 1.4; font-family: 'Times New Roman', Times, serif;">
+        <!-- Header from template.jpg style -->
+        <div class="row align-items-center mb-0">
+            <div class="col-2 text-center">
+                <img src="{{ url_for('static', filename='img/up-seal.png') }}" alt="UP Seal" style="height: 70px;">
+            </div>
+            <div class="col-8 text-center">
+                <div style="font-size: 1.1rem; font-weight: bold; font-family: 'Times New Roman', serif;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+                <div style="font-size: 1rem; font-family: 'Times New Roman', serif;">UNIVERSITY OF THE PHILIPPINES LOS BAÑOS</div>
+                <div style="font-size: 0.85rem; font-family: 'Times New Roman', serif; margin-top: 4px;">Rm. 204, AG. Samonte Bldg., UP Los Baños, College, Laguna 4031 Philippines</div>
+                <div style="font-size: 0.85rem; font-family: 'Times New Roman', serif;">+63 49 536 2329 | cafs_ocs.uplb@up.edu.ph</div>
+                <div style="font-size: 1.1rem; font-weight: bold; font-family: 'Times New Roman', serif; margin-top: 10px;">OFFICE OF THE COLLEGE SECRETARY</div>
+            </div>
+            <div class="col-2 text-center">
+                <img src="{{ url_for('static', filename='img/cafs-logo-new.png') }}" alt="CAFS Logo" style="height: 70px;">
+            </div>
+        </div>
+
+        <div class="border-top border-dark mt-2 mb-4" style="border-width: 2px !important;"></div>
+
+        <div class="text-end mb-5" style="font-size: 1.1rem;">{{ today }}</div>
+
+        <div class="text-center mb-4">
+            <h4 style="font-weight: bold; letter-spacing: 3px; font-family: Arial, sans-serif;">C E R T I F I C A T I O N</h4>
+        </div>
+
+        <div class="mb-4 text-justify">
+            This is to certify that <strong>{{ adviser }}</strong> serves as the 
+            major adviser of the following 
+            {% if show_all %}
+            undergraduate students.
+            {% else %}
+            Bachelor of Science graduates.
+            {% endif %}
+            This list was generated from the CAFS Students database.
+        </div>
+
+        <div class="text-center mb-3 small" style="font-style: italic;">Advisees of {{ adviser }}</div>
+
+        <table class="table table-bordered table-sm border-dark mb-4" style="border: 1px solid black !important; font-size: 0.9rem;">
+            <thead class="text-center">
+                <tr>
+                    <th style="width: 18%; border: 1px solid black !important; font-weight: bold;">STUDENT NO.</th>
+                    <th style="width: 47%; border: 1px solid black !important; font-weight: bold;">NAME</th>
+                    <th style="width: 15%; border: 1px solid black !important; font-weight: bold;">DEGREE / MAJOR</th>
+                    <th style="width: 20%; border: 1px solid black !important; font-weight: bold;">TERM GRADUATED</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in advisees %}
+                <tr>
+                    <td class="text-center" style="border: 1px solid black !important;">{{ s.STUDENT_NO }}</td>
+                    <td style="border: 1px solid black !important; padding-left: 8px;">{{ s.LAST_NAME }}, {{ s.FIRST_NAME }} {{ s.MID_NAME }}</td>
+                    <td class="text-center" style="border: 1px solid black !important;">{{ s.DEGREE or s.PROGRAM }}/{{ s.MAJOR }}</td>
+                    <td style="border: 1px solid black !important;">{{ s.GRADTERM }}</td>
+                </tr>
+                {% endfor %}
+                {% if not advisees %}
+                <tr>
+                    <td colspan="4" class="text-center py-2" style="border: 1px solid black !important;">No students found with major for this adviser.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Signature Block -->
+        <div class="row mt-5">
+            <div class="col-7"></div>
+            <div class="col-5 text-center">
+                <div class="mb-0" style="font-weight: bold; border-bottom: 1px solid black; display: inline-block; min-width: 200px;">
+                    <span id="displaySecretaryName" style="font-size: 1.1rem; text-transform: uppercase;">{{ signatories.collegesec }}</span>
+                </div>
+                <div id="displaySecretaryTitle" style="font-size: 1rem;">{{ signatories.sectitle }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        body { background: white !important; }
+        .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        .certification-document { border: none !important; box-shadow: none !important; padding: 0.5rem !important; width: 100% !important; max-width: 100% !important; min-height: auto !important; }
+        .d-print-none { display: none !important; }
+        .navbar { display: none !important; }
+        footer { display: none !important; }
+    }
+    .certification-document {
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        min-height: 0;
+    }
+    .text-justify { text-align: justify; }
+    .table-bordered th, .table-bordered td { border: 1px solid #000 !important; padding: 0.35rem 0.5rem; }
+    
+    /* Ensure Arial for header as requested by "Same as TCG" */
+    .header-font { font-family: Arial, sans-serif; }
+</style>
+
+<script>
+function updateSignatory() {
+    const name = document.getElementById('secretaryNameInput').value;
+    const title = document.getElementById('secretaryTitleInput').value;
+    
+    document.getElementById('displaySecretaryName').textContent = name;
+    document.getElementById('displaySecretaryTitle').textContent = title;
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editSignatoryModal'));
+    modal.hide();
+}
+</script>
+{% endblock %}

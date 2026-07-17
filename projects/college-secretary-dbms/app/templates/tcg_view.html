@@ -1,0 +1,163 @@
+{% extends 'base.html' %} 
+
+{% block content %}
+<div class="container mt-4 tcg-container">
+  <div class="d-flex justify-content-end mb-3 d-print-none">
+    <a href="{{ url_for('main.tcg_generate') }}" class="btn btn-secondary me-2">Generate another one</a>
+    <button onclick="generatePDF()" class="btn btn-danger me-2">Download PDF</button>
+    <button onclick="window.print()" class="btn btn-primary">Print</button>
+  </div>
+  <!-- Main TCG Page -->
+  <div class="tcg-page">       <div class="tcg-header d-flex align-items-center mb-0">
+        <div class="text-center" style="width: 15%;">
+          <img src="{{ url_for('static', filename='img/up-seal.png') }}" alt="UP Seal" style="height: 80px;">
+        </div>
+        <div class="text-center flex-grow-1">
+          <div style="font-size: 1.1rem; font-weight: bold;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+          <div style="font-size: 1rem;">UNIVERSITY OF THE PHILIPPINES LOS BAÑOS</div>
+          <div style="font-size: 0.85rem; margin-top: 4px;">Rm. 204, AG. Samonte Bldg., UP Los Baños, College, Laguna 4031 Philippines</div>
+          <div style="font-size: 0.85rem;">+63 49 536 2329 | cafs_ocs.uplb@up.edu.ph</div>
+          <div style="font-size: 1.1rem; font-weight: bold; margin-top: 10px;">OFFICE OF THE COLLEGE SECRETARY</div>
+          <h4 class="mt-3 mb-0">TRUE COPY OF GRADES</h4>
+          <div class="tcg-page-number">Page 1</div>
+        </div>
+        <div class="text-center" style="width: 15%;">
+          <img src="{{ url_for('static', filename='img/cafs-logo-new.png') }}" alt="CAFS Logo" style="height: 80px;">
+        </div>
+      </div>
+      <div class="border-top border-dark mt-2 mb-4" style="border-width: 2px !important;"></div> <div class="tcg-student-info"> <table class="student-info-table"> <tr> <td><strong>NAME:</strong> {{ student.last_name if student.last_name else student.lastName if student.lastName else student.LAST_NAME if student.LAST_NAME else '' }}, {{ student.first_name if student.first_name else student.firstName if student.firstName else student.FIRST_NAME if student.FIRST_NAME else '' }} {{ student.middle_name if student.middle_name else student.middleName if student.middleName else student.MID_NAME if student.MID_NAME else '' }} </td> <td><strong>College:</strong> COLLEGE OF AGRICULTURE AND FOOD SCIENCE</td> </tr> <tr> <td><strong>STUDENT NO:</strong> {{ student.student_id if student.student_id else student.studentId if student.studentId else student.student_number if student.student_number else student.studentNumber if student.studentNumber else student.id if student.id else student.STUDENT_NO if student.STUDENT_NO else '' }} </td> <td><strong>DEGREE:</strong> {{ degree_display if degree_display else student.degree if student.degree else student.program if student.program else student.course if student.course else student.DEGREE if student.DEGREE else student.DEGREEE if student.DEGREEE else 'BS Agriculture' }} </td> </tr> <tr> <td><strong>BIRTHDATE:</strong> {{ student.BIRTHDATE if student.BIRTHDATE else student.birthdate if student.birthdate else '' }} </td> <td><strong>SPECIALIZATION:</strong> {{ student.FIELD_SPEC if student.FIELD_SPEC else student.field_spec if student.field_spec else student.specialization if student.specialization else '' }} </td> </tr> <tr> <td><strong>ADVISER:</strong> {{ student.ADVISER if student.ADVISER else student.adviser if student.adviser else '' }} </td> <td><strong>MAJOR:</strong> {{ major_desc if major_desc else (student.MAJOR if student.MAJOR else student.Major if student.Major else student.major if student.major else '') }} </td> </tr> <tr> <td><strong>ADDRESS:</strong> {{ student.HOME_ADD if student.HOME_ADD else student.HOME_ADD_ if student.HOME_ADD_ else student.HOME_ADDRESS if student.HOME_ADDRESS else student.home_address if student.home_address else student.address if student.address else '' }} </td> <td></td> </tr> <tr> <td><strong>TRANSFEREE/SHIFTEE FROM:</strong> {{ student.TSFROM if student.TSFROM else student.tsfrom if student.tsfrom else student.transfer_from if student.transfer_from else '' }} </td> <td></td> </tr> </table> </div> {% for semester_key in all_semesters_ordered %} <div class="tcg-semester-block"> <div class="tcg-semester-header"> <h5>{{ semester_key[0] }}</h5> </div> <div class="tcg-semester"> <div style="display:flex; justify-content:space-between; align-items:center;"> <h6>{{ semester_key[1] }}</h6> {% set semkey_str = semester_key[0] ~ '|' ~ semester_key[1] %} {% set header_remark = (semkey_to_remark[semkey_str] if (semkey_to_remark and semkey_str in semkey_to_remark) else ((semkey_to_activities[semkey_str][0].DESCRIPT if (semkey_to_activities and semkey_str in semkey_to_activities and (semkey_to_activities[semkey_str]|length > 0)) else ''))) %} {% set semstatus = (semkey_to_semstatus[semkey_str] if (semkey_to_semstatus and semkey_str in semkey_to_semstatus) else None) %} {% set status_desc = (semstatus['description'] if semstatus else '') %} {% set status_rm = (semstatus['remarks'] if semstatus else '') %} {% set header_text = (status_desc ~ ((' - ' ~ status_rm) if status_rm else '')) if semstatus else header_remark %} <div class="tcg-semester-remarks" style="text-align:right;">{{ header_text }}</div> </div> {% if semstatus %} <div class="tcg-semestral-remarks mt-2"> <table class="tcg-grades-table"> <thead> <tr> <th>Semestral Status</th> <th>Remarks</th> </tr> </thead> <tbody> <tr> <td>{{ status_desc }}</td> <td>{{ status_rm }}</td> </tr> </tbody> </table> </div> {% endif %} {% if (not semstatus) and semkey_to_remark and semkey_str in semkey_to_remark and semkey_to_remark[semkey_str]|string|length > 0 %} <div class="tcg-semestral-remarks mt-2"> <table class="tcg-grades-table"> <thead> <tr> <th>Remarks</th> </tr> </thead> <tbody> <tr> <td>{{ semkey_to_remark[semkey_str] }}</td> </tr> </tbody> </table> </div> {% endif %} {% set grades_list = semester_grades[semester_key] if semester_key in semester_grades else [] %} {% set has_grades = grades_list is defined and (grades_list|length > 0) %} {% if has_grades %} <table class="tcg-grades-table"> <thead> <tr> <th>COURSE</th> <th>TITLE</th> <th>UNITS</th> <th>GRADE</th> <th>COMPLETION/REMOVAL</th> <th>REMARKS</th> </tr> </thead> <tbody> {% for grade in grades_list %} {% set course_code = (grade.course_code if grade.course_code else grade.courseCode if grade.courseCode else grade.code if grade.code else '')|string|upper %} {% set is_non_academic = false %} {% for non_academic in ['HK 11', 'HK 12', 'NSTP 1', 'NSTP 2', 'NSTP1', 'NSTP2', 'PE 1', 'PE 2', 'PE1', 'PE2'] %} {% if non_academic in course_code %} {% set is_non_academic = true %} {% endif %} {% endfor %} {% set parenthesize_units = is_non_academic %} <tr {% if is_non_academic %}style="font-style: italic; color: #666;"{% endif %}> <td>{{ grade.course_code if grade.course_code else grade.courseCode if grade.courseCode else grade.code if grade.code else '' }}</td> <td>{{ grade.course_title if grade.course_title else grade.courseTitle if grade.courseTitle else grade.title if grade.title else '' }}</td> {% set units_raw = grade.units if grade.units is not none else grade.unit %} {% set units_val = (units_raw|float) if units_raw else 0 %} {% set units_display = (units_val|int) if (units_val|int == units_val) else units_val %} <td class="text-center">{{ '(' ~ units_display ~ ')' if parenthesize_units else units_display }}</td> {% set grade_value = grade.grade if grade.grade else grade.mark if grade.mark else '' %} {% set grade_str = grade_value|string %} <td class="text-center">{{ grade_value }}</td> {% set show_completion = (grade_str in ['INC','4.0','4']) and grade.completion_removal %} <td class="text-center">{{ grade.completion_removal if show_completion else '' }}</td> <td>{{ grade.remarks if grade.remarks else grade.remark if grade.remark else 'Non-Academic' if is_non_academic else '' }}</td> </tr> {% endfor %} </tbody> </table> {% endif %} {% set semkey_str = semester_key[0] ~ '|' ~ semester_key[1] %} {% if semkey_to_activities and semkey_str in semkey_to_activities and semkey_to_activities[semkey_str]|length > 0 %} <div class="tcg-semestral-activities mt-3"> <h6>Semestral Activities</h6> <table class="tcg-grades-table"> <thead> <tr> <th>Activity</th> <th>Status</th> <th>Remarks</th> </tr> </thead> <tbody> {% for a in semkey_to_activities[semkey_str] %} <tr> <td>{{ a.DESCRIPT if a.DESCRIPT else a.ACTION }}</td> <td class="text-center">{{ a.STATUS }}</td> <td>{{ a.REMARKS }}</td> </tr> {% endfor %} </tbody> </table> </div> {% endif %} {% if (not has_grades) and header_text and header_text|string|length > 0 %} <div class="tcg-semestral-status mt-3"> <h6>Semestral Status</h6> <table class="tcg-grades-table"> <thead> <tr> <th>Status</th> </tr> </thead> <tbody> <tr> <td>{{ header_text }}</td> </tr> </tbody> </table> </div> {% endif %} {% if has_grades %} <div class="tcg-semester-summary"> <p>Units Earned for the semester: {{ "%.0f"|format(semester_units[semester_key]) if semester_key in semester_units else '0' }}</p> {% if semester_gwa[semester_key] is not none %} <p>GWA for the semester: {{ "%.2f"|format(semester_gwa[semester_key]) }}</p> <p>Academic Standing: {{ semester_academic_standing[semester_key] if semester_key in semester_academic_standing else 'GOOD' }}</p> {% endif %} </div> {% endif %} </div> </div>       {% endfor %}
+
+      <div class="tcg-footer">
+        {# Global GPA/GWA Calculation #}
+        {% set overall_incl_five = namespace(total_units=0, weighted_total=0) %}
+        {% set overall = namespace(total_units=0, weighted_total=0) %}
+        {% set non_academic_subjects = ['HK 11', 'HK 12', 'NSTP 1', 'NSTP 2', 'NSTP1', 'NSTP2', 'PE 1', 'PE 2', 'PE1', 'PE2'] %}
+        
+        {% for grade in grades %}
+          {% set course_code = (grade.course_code if grade.course_code else grade.courseCode if grade.courseCode else grade.code if grade.code else '')|string|upper %}
+          {% set is_non_academic = false %}
+          {% for non_academic in non_academic_subjects %}
+            {% if non_academic in course_code %}{% set is_non_academic = true %}{% endif %}
+          {% endfor %}
+          
+          {% set units_value = grade.units|float if grade.units else grade.unit|float if grade.unit else 0 %}
+          {% set grade_value = grade.grade if grade.grade else grade.mark if grade.mark else 0 %}
+          {% set grade_str = grade_value|string %}
+          
+          {% set final_grade_value = grade_value %}
+          {% set final_grade_str = grade_str %}
+          {% if grade_str in ['INC','4.0','4'] and grade.completion_removal %}
+            {% set c = grade.completion_removal|float %}
+            {% if c > 0 %}
+              {% set final_grade_value = c %}
+              {% set final_grade_str = c|string %}
+            {% endif %}
+          {% endif %}
+          
+          {% set subj_type = grade.SUBJ_TYPE if grade.SUBJ_TYPE else grade.subj_type if grade.subj_type else '' %}
+          {% set is_x = (subj_type|string|upper) == 'X' %}
+          {% set is_excluded_term = (grade.term == '2/2019-2020') %}
+          {% set excluded = (final_grade_str in ['INC','DRP','S','U','PASS','PASSED','DFG','4.0','5.0','4','5']) or is_x or is_excluded_term %}
+          {% set excluded_incl_five = (final_grade_str in ['INC','DRP','S','U','PASS','PASSED','DFG','4.0','4']) or is_x or is_excluded_term %}
+          
+          {% if not is_non_academic %}
+            {% if (final_grade_value is number) and (not excluded) %}
+              {% set overall.total_units = overall.total_units + units_value %}
+              {% set overall.weighted_total = overall.weighted_total + (units_value * final_grade_value|float) %}
+            {% endif %}
+            {% if (final_grade_value is number) and (not excluded_incl_five) %}
+              {% set overall_incl_five.total_units = overall_incl_five.total_units + units_value %}
+              {% set overall_incl_five.weighted_total = overall_incl_five.weighted_total + (units_value * final_grade_value|float) %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+
+        <div class="tcg-summary-box">
+          <table class="tcg-summary-table">
+            <tr>
+              <td>REMARKS</td>
+              <td class="separator">:</td>
+              <td>{{ custom_remarks if custom_remarks else 'For transfer out' }}</td>
+            </tr>
+            <tr>
+              <td>Units Earned</td>
+              <td class="separator">:</td>
+              <td><strong>{{ (overall_units_earned|int) if overall_units_earned is not none else '0' }}</strong></td>
+            </tr>
+            <tr>
+              <td>General Passing Average (GPA)</td>
+              <td class="separator">:</td>
+              <td><strong>{{ "%.4f"|format(overall_gpa) if overall_gpa is not none else 'N/A' }}</strong></td>
+            </tr>
+            <tr>
+              <td>General Weighted Average (GWA)</td>
+              <td class="separator">:</td>
+              <td><strong>{{ "%.4f"|format(overall_gwa) if overall_gwa is not none else 'N/A' }}</strong></td>
+            </tr>
+            <tr>
+              <td class="pt-3">Graduation Approved by</td>
+              <td class="separator pt-3">:</td>
+              <td class="pt-3">The COLLEGE FACULTY</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td class="separator"></td>
+              <td>The UPLB COUNCIL</td>
+            </tr>
+            <tr>
+              <td class="pt-3">Clearance Submitted on</td>
+              <td class="separator pt-3">:</td>
+              <td class="pt-3">/ /</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="tcg-signature-section mt-5">
+          <div class="tcg-signature-block">
+            <p class="mb-0 text-start">Checked by:</p>
+            <div class="tcg-signature-line">
+              <strong style="text-transform: uppercase;">{{ signatories.chkname if signatories and signatories.chkname else 'KIT EMMANUEL B. PANISALES' }}</strong><br>
+              <span style="font-size: 0.9rem;">{{ signatories.chktitle if signatories and signatories.chktitle else 'Student Records Evaluator II' }}</span>
+            </div>
+          </div>
+          <div class="tcg-signature-block">
+            <p class="mb-0 text-start">Certified correct:</p>
+            <div class="tcg-signature-line">
+              <strong style="text-transform: uppercase;">{{ signatories.collegesec if signatories and signatories.collegesec else 'SHERRY B. MARASIGAN' }}</strong><br>
+              <span style="font-size: 0.9rem;">{{ signatories.sectitle if signatories and signatories.sectitle else 'College Secretary' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tcg-grading-system mt-5" style="font-size: 0.75rem; line-height: 1.2;">
+          <p class="mb-1"><strong>GRADING SYSTEM:</strong> 1.0 - Excellent, 1.5 - Very Good, 2.0 - Good, 2.5 - Satisfactory, 3.0 - Pass, 4.0 - Conditional Failure, 5.0 - Failure, DRP - Dropped, INC - Incomplete</p>
+          <p class="mb-0">* Extra Subject / taken under the student's previous curriculum</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    function generatePDF() {
+        const element = document.querySelector('.tcg-container');
+        const opt = {
+            margin:       [5, 5, 5, 5],
+            filename:     'TCG_{{ student.student_id if student.student_id else student.student_number if student.student_number else student.STUDENT_NO if student.STUDENT_NO else "view" }}.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Hide buttons temporarily
+        const noPrintElements = document.querySelectorAll('.d-print-none');
+        noPrintElements.forEach(el => el.style.display = 'none');
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            noPrintElements.forEach(el => el.style.display = 'flex');
+        });
+    }
+  </script>
+{% endblock %}

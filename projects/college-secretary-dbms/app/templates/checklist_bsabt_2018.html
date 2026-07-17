@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    @page { size: A4; margin: 5mm; }
+    @media print {
+        .navbar, .btn, footer, .d-print-none { display: none !important; }
+        .checklist-container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        body { margin: 0; padding: 0; }
+        .editable { border: none !important; outline: none !important; }
+        .year-title { margin: 5px 0 2px !important; }
+        .sem-title { margin: 2px 0 !important; }
+        .border-thick { border-top: 1px solid black !important; }
+        .revise-btn { display: none !important; }
+    }
+    .checklist-container { font-family: 'Arial', sans-serif; max-width: 800px; margin: 0 auto; background: white; padding: 10px; }
+    .checklist-table th, .checklist-table td { border: none; padding: 1px 2px; font-size: 9px; }
+    .checklist-table th { background-color: transparent; border-bottom: 1px solid black; font-weight: bold; }
+    .checklist-header { text-align: center; margin-bottom: 5px; }
+    .checklist-table { margin-bottom: 2px; width: 100%; border-collapse: collapse; }
+    .no-border { border: none !important; }
+    .blank-line { border-bottom: 1px solid black !important; min-width: 80px; display: inline-block; }
+    .sem-title { font-size: 10px; font-weight: bold; text-transform: uppercase; text-align: center; margin: 3px 0; border: none; }
+    .year-title { font-size: 11px; font-weight: bold; text-transform: uppercase; text-align: center; margin: 8px 0 2px; }
+    .meta-row { font-size: 10px; margin-bottom: 1px; }
+    .meta-label { font-weight: normal; width: 60px; display: inline-block; }
+    .editable { border-bottom: 1px dashed #ccc; cursor: text; min-width: 50px; display: inline-block; }
+    .editable:hover { background-color: #f0f0f0; }
+    .course-row td { height: 14px; }
+    .header-info { font-size: 0.8rem; }
+    .border-thick { border-top: 1px solid black !important; }
+    .text-center { text-align: center; }
+    .text-end { text-align: right; }
+    .fw-bold { font-weight: bold; }
+    .revise-btn { 
+        display: inline-block;
+        padding: 0 4px;
+        font-size: 8px;
+        color: #007bff;
+        border: 1px solid #007bff;
+        border-radius: 3px;
+        text-decoration: none;
+        margin-left: 5px;
+        vertical-align: middle;
+        cursor: pointer;
+    }
+    .revise-btn:hover { background-color: #007bff; color: white; }
+</style>
+
+<div class="container checklist-container">
+    <div class="d-flex justify-content-end mb-3 d-print-none">
+        <a href="{{ url_for('checklist.checklist_generate') }}" class="btn btn-secondary me-2">Generate another one</a>
+        <button onclick="generatePDF()" class="btn btn-danger me-2">Download PDF</button>
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+    </div>
+
+    <!-- Unified Header -->
+    <div class="row align-items-center mb-0">
+        <div class="col-12 text-center">
+            <div style="font-size: 1rem; font-weight: bold;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+            <div style="font-size: 0.9rem; font-weight: bold;">University of the Philippines Los Baños</div>
+            <div style="font-size: 1rem; font-weight: bold; margin-top: 5px;">OFFICE OF THE COLLEGE SECRETARY</div>
+            <h5 class="mt-1 mb-0" style="letter-spacing: 2px; font-weight: bold;">CHECKLIST</h5>
+        </div>
+    </div>
+    <div class="border-top border-dark mt-1 mb-2 border-thick"></div>
+
+    <!-- Student Meta Info -->
+    <div class="row meta-row">
+        <div class="col-7">
+            <div><span class="meta-label">Name</span><strong>{{ student_name }}</strong></div>
+            <div><span class="meta-label">Degree</span><strong>Bachelor of Science in {{ degree_name }}</strong></div>
+        </div>
+        <div class="col-5">
+            <div><span class="meta-label">Student Number</span><strong>{{ student_no }}</strong></div>
+            <div class="d-flex"><span class="meta-label">Major</span><strong class="fw-bold">{{ major or 'ANSC' }}</strong>
+                <span class="ms-auto">Adviser</span><strong class="ms-1 fw-bold">{{ adviser }}</strong>
+            </div>
+        </div>
+    </div>
+    <div class="border-top border-dark mt-1 mb-3 border-thick"></div>
+
+    <!-- Checklist Body -->
+    {% for year_key in ['FIRST YEAR', 'SECOND YEAR', 'THIRD YEAR', 'FOURTH YEAR'] %}
+        <div class="year-title">{{ year_key }}</div>
+        {% set semesters = curriculum.get(year_key, {}) %}
+        {% set first_courses = semesters.get('FIRST SEMESTER', []) %}
+        {% set second_courses = semesters.get('SECOND SEMESTER', []) %}
+        
+        <div class="row g-0">
+            <!-- First Semester Column -->
+            <div class="col-6 pe-1">
+                <div class="sem-title">FIRST SEMESTER</div>
+                <table class="checklist-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%">COURSE & NUMBER</th>
+                            <th style="width: 10%" class="text-center">FINAL</th>
+                            <th style="width: 30%" class="text-center">TERM</th>
+                            <th style="width: 10%" class="text-center">UNITS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(max(first_courses|length, second_courses|length)) %}
+                            {% if i < first_courses|length %}
+                                {% set course = first_courses[i] %}
+                                {% set is_empty = not course.final and course.label %}
+                                <tr class="course-row">
+                                    <td class="{% if is_empty %}no-border{% endif %}">
+                                        {% if is_empty %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}
+                                            <span class="blank-line">____________________</span>
+                                        {% else %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}{{ course.code }}
+                                            {% if course.activity_name %}<br><small>({{ course.activity_name }})</small>{% endif %}
+                                        {% endif %}
+                                        {% if course.is_replaceable %}
+                                            <span class="revise-btn" onclick="openReviseModal('{{ course.label }}', '{{ course.code }}', '{{ course.final }}', '{{ course.term }}', '{{ course.units }}')">Revise</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.final or '' }}</td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.term or '' }}</td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.units }}</td>
+                                </tr>
+                            {% else %}
+                                <tr class="course-row"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Second Semester Column -->
+            <div class="col-6 ps-1">
+                <div class="sem-title">SECOND SEMESTER</div>
+                <table class="checklist-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%">COURSE & NUMBER</th>
+                            <th style="width: 10%" class="text-center">FINAL</th>
+                            <th style="width: 30%" class="text-center">TERM</th>
+                            <th style="width: 10%" class="text-center">UNITS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(max(first_courses|length, second_courses|length)) %}
+                            {% if i < second_courses|length %}
+                                {% set course = second_courses[i] %}
+                                {% set is_empty = not course.final and course.label %}
+                                <tr class="course-row">
+                                    <td class="{% if is_empty %}no-border{% endif %}">
+                                        {% if is_empty %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}
+                                            <span class="blank-line">____________________</span>
+                                        {% else %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}{{ course.code }}
+                                            {% if course.activity_name %}<br><small>({{ course.activity_name }})</small>{% endif %}
+                                        {% endif %}
+                                        {% if course.is_replaceable %}
+                                            <span class="revise-btn" onclick="openReviseModal('{{ course.label }}', '{{ course.code }}', '{{ course.final }}', '{{ course.term }}', '{{ course.units }}')">Revise</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.final or '' }}</td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.term or '' }}</td>
+                                    <td class="text-center {% if is_empty %}no-border{% endif %}">{{ course.units }}</td>
+                                </tr>
+                            {% else %}
+                                <tr class="course-row"><td>&nbsp;</td><td></td><td></td><td></td></tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Midyear Term if any (placed after Third Year) -->
+        {% if year_key == 'THIRD YEAR' %}
+            {% set midyear = curriculum.get('MIDYEAR TERM', {}).get('MIDYEAR', []) %}
+            {% if midyear %}
+            <div class="row g-0 mt-2 mb-3">
+                <div class="col-12">
+                    <div class="sem-title text-center" style="background-color: #f8f9fa; border: 1px solid #dee2e6; margin-bottom: 0; font-size: 0.75rem;">MIDYEAR TERM</div>
+                    <table class="checklist-table">
+                        <tbody>
+                            {% for course in midyear %}
+                            {% set is_empty = not course.final and course.label %}
+                            <tr class="course-row">
+                                <td style="width: 50%" class="{% if is_empty %}no-border{% endif %}">
+                                    {% if is_empty %}
+                                        {% if course.label %}{{ course.label }}:{% endif %}
+                                        <span class="blank-line">____________________</span>
+                                    {% else %}
+                                        {% if course.label %}{{ course.label }}:{% endif %}{{ course.code }}
+                                        {% if course.activity_name %}<br><small>({{ course.activity_name }})</small>{% endif %}
+                                    {% endif %}
+                                    {% if course.is_replaceable %}
+                                        <span class="revise-btn" onclick="openReviseModal('{{ course.label }}', '{{ course.code }}', '{{ course.final }}', '{{ course.term }}', '{{ course.units }}')">Revise</span>
+                                    {% endif %}
+                                </td>
+                                <td style="width: 10%" class="text-center {% if is_empty %}no-border{% endif %}">{{ course.final or '' }}</td>
+                                <td style="width: 30%" class="text-center {% if is_empty %}no-border{% endif %}">{{ course.term or '' }}</td>
+                                <td style="width: 10%" class="text-center {% if is_empty %}no-border{% endif %}">{{ course.units }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- Footer Units -->
+    <div class="mt-3 d-flex justify-content-end" style="font-size: 12px; border-top: 1px solid black; padding-top: 5px;">
+        <strong>TOTAL UNITS EARNED .......... <span>{{ total_units_earned|int }}</span> / {{ total_curriculum_units|int }}</strong>
+    </div>
+</div>
+
+<!-- Revise Modal -->
+<div class="modal fade d-print-none" id="reviseModal" tabindex="-1" aria-labelledby="reviseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviseModalLabel">Revise Course Slot</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviseForm">
+                    <input type="hidden" id="student_id" value="{{ student_no }}">
+                    <div class="mb-3">
+                        <label class="form-label">Slot Type</label>
+                        <input type="text" class="form-control" id="slot_label" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course Code</label>
+                        <input type="text" class="form-control" id="course_code" placeholder="e.g. ANSC 101">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Final Grade</label>
+                            <input type="text" class="form-control" id="grade" placeholder="e.g. 1.25">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Term</label>
+                            <input type="text" class="form-control" id="term" placeholder="e.g. 1/2023-2024">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Units</label>
+                            <input type="number" step="0.1" class="form-control" id="units" value="3.0">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveRevision()">Save and Append</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function generatePDF() {
+        const element = document.querySelector('.checklist-container');
+        const opt = {
+            margin:       [5, 5, 5, 5],
+            filename:     'Checklist_{{ student_no }}.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Hide buttons temporarily if they are inside the container
+        const buttons = document.querySelector('.d-print-none');
+        buttons.style.display = 'none';
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            buttons.style.display = 'flex';
+        });
+    }
+
+    function openReviseModal(label, code, grade, term, units) {
+        document.getElementById('slot_label').value = label;
+        document.getElementById('course_code').value = code || '';
+        document.getElementById('grade').value = grade || '';
+        document.getElementById('term').value = term || '';
+        document.getElementById('units').value = units || '3.0';
+        
+        var myModal = new bootstrap.Modal(document.getElementById('reviseModal'));
+        myModal.show();
+    }
+
+    function saveRevision() {
+        const data = {
+            student_id: document.getElementById('student_id').value,
+            course_code: document.getElementById('course_code').value,
+            grade: document.getElementById('grade').value,
+            term: document.getElementById('term').value,
+            units: document.getElementById('units').value
+        };
+
+        if (!data.course_code || !data.grade || !data.term) {
+            alert('Please fill in Course Code, Grade, and Term.');
+            return;
+        }
+
+        fetch('/api/revise_grade', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('Success: ' + result.message);
+                location.reload(); // Reload to see the changes
+            } else {
+                alert('Error: ' + result.message);
+            }
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert('An error occurred while saving.');
+        });
+    }
+</script>
+{% endblock %}

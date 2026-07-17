@@ -1,0 +1,461 @@
+/* Custom styles for UPLB CAFS Student Records Management System */
+:root {
+    --primary-color: #7B1113; /* UPLB Maroon */
+    --secondary-color: #FFD700; /* UPLB Gold */
+    --accent-color: #2e7d32; /* Success Green */
+    --bg-light: #f8f9fa;
+    --sidebar-width: 250px;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --transition: all 0.3s ease;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f7f6;
+    color: #2d3748;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--primary-color) !important;
+}
+
+/* Sidebar Layout */
+.wrapper {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+#sidebar {
+    min-width: var(--sidebar-width);
+    max-width: var(--sidebar-width);
+    background: #ffffff;
+    color: #2d3748;
+    transition: var(--transition);
+    border-right: 1px solid #e2e8f0;
+    z-index: 1000;
+}
+
+#sidebar.active {
+    margin-left: calc(-1 * var(--sidebar-width));
+}
+
+#sidebar .sidebar-header {
+    padding: 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#sidebar ul.components {
+    padding: 20px 0;
+}
+
+#sidebar ul li a {
+    padding: 12px 25px;
+    font-size: 0.95rem;
+    display: block;
+    color: #4a5568;
+    text-decoration: none;
+    transition: var(--transition);
+    border-left: 4px solid transparent;
+}
+
+#sidebar ul li a:hover {
+    color: var(--primary-color);
+    background: #fff5f5;
+    border-left-color: var(--primary-color);
+}
+
+#sidebar ul li.active > a {
+    color: var(--primary-color);
+    background: #fff5f5;
+    border-left-color: var(--primary-color);
+    font-weight: 600;
+}
+
+#sidebar ul li a i {
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Content Area */
+#content {
+    width: 100%;
+    padding: 20px;
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+.jumbotron {
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #a01a1d 100%);
+    color: white;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--card-shadow);
+}
+
+.jumbotron .lead {
+    font-weight: 300;
+    opacity: 0.9;
+}
+
+.card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #edf2f7;
+    font-weight: 700;
+    padding: 1rem 1.25rem;
+}
+
+.btn {
+    border-radius: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #630d0f;
+    border-color: #630d0f;
+}
+
+.btn-success {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+/* Table Enhancements */
+.table {
+    background: white;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: #f7fafc;
+    color: #4a5568;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #edf2f7;
+    padding: 1rem;
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf2f7;
+}
+
+/* TCG Styles (Restored and kept) */
+.tcg-container {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    font-size: 11px;
+}
+
+/* TCG Specific Styles */
+.tcg-page {
+    width: 210mm;
+    margin: 0 auto;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    position: relative;
+    padding: 15mm;
+    min-height: 297mm;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+    .tcg-page {
+        margin: 0;
+        box-shadow: none;
+        width: 100%;
+        padding: 0;
+    }
+    
+    .tcg-header, .tcg-student-info, .tcg-semester-block {
+        page-break-inside: avoid;
+    }
+    
+    .tcg-footer {
+        page-break-inside: avoid;
+        margin-top: 30px;
+    }
+}
+
+.tcg-footer {
+    margin-top: 50px;
+}
+
+.tcg-summary-box {
+    margin-bottom: 30px;
+    padding: 10px 0;
+}
+
+.tcg-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tcg-summary-table td {
+    padding: 6px 0;
+    vertical-align: top;
+    border-bottom: 1px solid #eee;
+}
+
+.tcg-summary-table tr:last-child td {
+    border-bottom: none;
+}
+
+.tcg-summary-table td:first-child {
+    width: 250px;
+    font-weight: bold;
+}
+
+.tcg-summary-table .separator {
+    width: 20px;
+    text-align: center;
+}
+
+.tcg-signature-section {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+}
+
+.tcg-signature-block {
+    text-align: center;
+    width: 45%;
+}
+
+.tcg-signature-line {
+    margin-top: 40px;
+    border-top: 1px solid #000;
+    padding-top: 5px;
+}
+
+.tcg-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.tcg-title h4, .tcg-title h5, .tcg-title h6 {
+    margin: 5px 0;
+}
+
+.tcg-page-number {
+    text-align: right;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.tcg-student-info {
+    margin-bottom: 15px;
+}
+
+.student-info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.student-info-table td {
+    padding: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.tcg-academic-standing {
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.tcg-remarks {
+    margin-bottom: 20px;
+}
+
+.tcg-semester-block {
+    margin-bottom: 20px;
+}
+
+.tcg-semester-header {
+    background-color: #f5f5f5;
+    padding: 5px 10px;
+    margin-bottom: 10px;
+}
+
+.tcg-semester {
+    margin-bottom: 15px;
+}
+
+.tcg-grades-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    table-layout: fixed;
+}
+
+.tcg-grades-table th, .tcg-grades-table td {
+    padding: 3px 5px;
+    border: 1px solid #ddd;
+    text-align: left;
+    font-size: 10px;
+}
+
+.tcg-grades-table th {
+    background-color: #f5f5f5;
+}
+
+/* Fixed column widths to keep tables consistent; make Completion/Removal slim */
+.tcg-grades-table th:nth-child(1), .tcg-grades-table td:nth-child(1) { /* COURSE */
+    width: 14%;
+}
+.tcg-grades-table th:nth-child(2), .tcg-grades-table td:nth-child(2) { /* TITLE */
+    width: 40%;
+}
+.tcg-grades-table th:nth-child(3), .tcg-grades-table td:nth-child(3) { /* UNITS */
+    width: 8%;
+    text-align: center;
+}
+.tcg-grades-table th:nth-child(4), .tcg-grades-table td:nth-child(4) { /* GRADE */
+    width: 10%;
+    text-align: center;
+}
+.tcg-grades-table th:nth-child(5), .tcg-grades-table td:nth-child(5) { /* COMPLETION/REMOVAL */
+    width: 12%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tcg-grades-table th:nth-child(6), .tcg-grades-table td:nth-child(6) { /* REMARKS */
+    width: 16%;
+}
+
+.tcg-semester-summary {
+    text-align: right;
+    font-style: italic;
+    margin-top: 5px;
+}
+
+.tcg-summary {
+    margin: 20px 0;
+}
+
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.summary-table td {
+    padding: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.summary-table td:last-child {
+    text-align: right;
+}
+
+.tcg-signatures {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.tcg-signature-line {
+    border-top: 1px solid #000;
+    padding-top: 5px;
+    margin-top: 30px;
+    text-align: center;
+    width: 200px;
+}
+
+.tcg-grading-system {
+    font-size: 12px;
+    margin-top: 30px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+@media print {
+    .no-print {
+        display: none;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+    }
+    
+    .tcg-container {
+        max-width: 100%;
+        font-size: 9px;
+    }
+    
+    .tcg-page {
+        border: none;
+        page-break-after: always;
+        margin: 0;
+        padding: 0;
+        width: 210mm;
+        min-height: 297mm;
+        box-sizing: border-box;
+    }
+    
+    .tcg-grades-table th, .tcg-grades-table td {
+        padding: 2px 4px !important;
+        font-size: 9px !important;
+    }
+    
+    .tcg-signatures {
+        display: flex;
+        justify-content: space-between;
+        gap: 80px;
+        margin-top: 40px;
+    }
+    
+    .tcg-signature-line {
+        margin-top: 50px;
+        width: 180px;
+        font-size: 10px;
+    }
+    
+    .tcg-student-info, .tcg-semester-block {
+        margin-bottom: 15px;
+    }
+    
+    .tcg-semester-header {
+        padding: 3px 8px;
+        font-size: 10px;
+        font-weight: bold;
+    }
+    
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+}

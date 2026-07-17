@@ -1,0 +1,91 @@
+<!-- Overall GPA calculation -->
+{% set overall = namespace(total_units=0, weighted_total=0) %}
+{% set non_academic_subjects = ['HK 11', 'HK 12', 'NSTP 1', 'NSTP 2', 'NSTP1', 'NSTP2'] %}
+{% set thesis_major_courses = [] %}
+{% set regular_courses = [] %}
+
+{# --- STEP 1: CLASSIFY COURSES --- #}
+{% for grade in grades %}
+    {# Extract identifiers #}
+    {% set student_no = grade.STUDENT_NO if grade.STUDENT_NO is defined else grade.student_no if grade.student_no is defined else '' %}
+    {% set term = grade.TERM if grade.TERM is defined else grade.term if grade.term is defined else '' %}
+    
+    {# Extract course details #}
+    {% set course_code = (grade.course_code if grade.course_code else grade.courseCode if grade.courseCode else grade.code if grade.code else '')|string|upper %}
+    {% set course_title = (grade.course_title if grade.course_title else grade.courseTitle if grade.courseTitle else grade.title if grade.title else '')|string|upper %}
+
+    {# Detect non-academic subjects (HK, NSTP) #}
+    {% set is_non_academic = false %}
+    {% for na in non_academic_subjects %}
+        {% if na in course_code %}
+            {% set is_non_academic = true %}
+        {% endif %}
+    {% endfor %}
+
+    {% if not is_non_academic %}
+        {# Detect Thesis or Major Practice #}
+        {% set is_thesis_major = false %}
+        {% for keyword in ['THESIS', 'MAJOR PRACTICE', 'PRACTICE'] %}
+            {% if keyword in course_code or keyword in course_title %}
+                {% set is_thesis_major = true %}
+            {% endif %}
+        {% endfor %}
+
+        {# --- GRADE PROCESSING --- #}
+        {% set raw_grade = grade.grade if grade.grade is not none else grade.mark if grade.mark is not none else '' %}
+        {% set grade_str = raw_grade|string|trim %}
+        {% set grade_value = 0 %}
+        {% if grade_str not in ['', 'INC', 'DRP'] %}
+            {% set grade_clean = grade_str|replace(',', '.') %}
+            {% set grade_value = grade_clean|float(default=0) %}
+        {% endif %}
+
+        {# --- UNITS PROCESSING --- #}
+        {% set raw_units = grade.units if grade.units is not none else grade.unit if grade.unit is not none else '' %}
+        {% set units_str = raw_units|string|trim %}
+        {% set units_value = 0 %}
+
+        {# If missing units, try to fetch from UE_200 #}
+        {% if units_str == '' or units_str == '0' %}
+            {% for u in UE_200 %}
+                {% if (u.STUDENT_NO == student_no or u.student_no == student_no) 
+                      and (u.TERM == term or u.term == term)
+                      and (u.course_code|upper == course_code or u.code|upper == course_code) %}
+                    {% if u.units is defined and u.units|string|trim != '' and u.units|float > 0 %}
+                        {% set units_value = u.units|float %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            {% set units_value = units_str|replace(',', '.')|float %}
+        {% endif %}
+
+        {# Only include if grade and units valid #}
+        {% if grade_value > 0 and units_value > 0 %}
+            {% if is_thesis_major %}
+                {% if thesis_major_courses.append({'grade': grade_value, 'units': units_value}) %}{% endif %}
+            {% else %}
+                {% if regular_courses.append({'grade': grade_value, 'units': units_value}) %}{% endif %}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+{# --- STEP 2: PROCESS REGULAR COURSES --- #}
+{% for course in regular_courses %}
+    {% set overall.total_units = overall.total_units + course.units %}
+    {% set overall.weighted_total = overall.weighted_total + (course.units * course.grade) %}
+{% endfor %}
+
+{# --- STEP 3: PROCESS THESIS/MAJOR PRACTICE (CAPPED AT 6 UNITS) --- #}
+{% if thesis_major_courses|length > 0 %}
+    {% set remaining_units = 6 %}
+    {% for course in thesis_major_courses %}
+        {% if remaining_units > 0 %}
+            {% set units_to_count = [course.units, remaining_units]|min %}
+            {% set overall.total_units = overall.total_units + units_to_count %}
+            {% set overall.weighted_total = overall.weighted_total + (units_to_count * course.grade) %}
+            {% set remaining_units = remaining_units - units_to_count %}
+        {% endif %}
+    {% endfor %}
+{% endif %}

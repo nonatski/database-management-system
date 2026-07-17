@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Semesters - UPLB CAFS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">All Semesters</h1>
+    
+    {% if semesters %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Academic Year</th>
+                            <th>Semester</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for semester in semesters %}
+                        <tr>
+                            <td>{{ semester.academic_year }}</td>
+                            <td>{{ semester.semester }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No semesters found in the database.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

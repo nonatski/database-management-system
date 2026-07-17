@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CAFS DBMS{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h1 class="h2 fw-bold mb-1">Dashboard</h1>
+        <p class="text-muted">Overview of student records and academic data.</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="badge bg-light text-dark border p-2 px-3 rounded-pill shadow-sm">
+            <i class="bi bi-database me-1"></i> {{ db_name }}
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-filter me-2 text-primary"></i> Data Filters</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('main.index') }}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="program" class="form-label small fw-bold text-uppercase text-muted">Program</label>
+                        <select id="program" name="program" class="form-select border-0 bg-light shadow-none">
+                            <option value="">All Programs</option>
+                            {% for p in all_programs %}
+                                <option value="{{ p }}" {% if selected_program == p %}selected{% endif %}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="year_level" class="form-label small fw-bold text-uppercase text-muted">Year Level</label>
+                        <select id="year_level" name="year_level" class="form-select border-0 bg-light shadow-none">
+                            <option value="">All Year Levels</option>
+                            {% for y in all_years %}
+                                {% set y_str = y|string %}
+                                <option value="{{ y_str }}" {% if selected_year == y_str %}selected{% endif %}>Year {{ y_str }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4 flex-grow-1">
+                                <i class="bi bi-search me-2"></i> Apply Filters
+                            </button>
+                            <a href="{{ url_for('main.index') }}" class="btn btn-light px-4 border">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm bg-primary text-white p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="rounded-circle bg-white bg-opacity-25 p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="bi bi-people-fill fs-5"></i>
+                </div>
+                <span class="small opacity-75 fw-bold text-uppercase">Total Students</span>
+            </div>
+            <h2 class="fw-bold mb-0">{{ filtered_total }}</h2>
+            <p class="small mb-0 mt-2 opacity-75">Based on current filters</p>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge me-2 text-warning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body d-flex flex-wrap gap-2 p-4">
+                <a href="{{ url_for('main.tcg_generate') }}" class="btn btn-light border flex-grow-1">
+                    <i class="bi bi-file-earmark-text me-2 text-primary"></i> Generate TCG
+                </a>
+                <a href="{{ url_for('checklist.checklist_generate') }}" class="btn btn-light border flex-grow-1">
+                    <i class="bi bi-list-check me-2 text-success"></i> Student Checklist
+                </a>
+                <a href="{{ url_for('advisers.advisers_index') }}" class="btn btn-light border flex-grow-1">
+                    <i class="bi bi-person-badge me-2 text-info"></i> Advisers Report
+                </a>
+                <a href="{{ url_for('main.graduation_ranking') }}" class="btn btn-light border flex-grow-1">
+                    <i class="bi bi-mortarboard me-2 text-danger"></i> Graduation Ranking
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart me-2 text-maroon"></i> Students by Degree</h5>
+            </div>
+            <div class="card-body p-4" style="height: 350px;">
+                <canvas id="studentsByDegree"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart me-2 text-maroon"></i> Students by Year Level</h5>
+            </div>
+            <div class="card-body p-4" style="height: 350px;">
+                <canvas id="studentsByYear"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#718096';
+    
+    const degreeCtx = document.getElementById('studentsByDegree');
+    const yearCtx = document.getElementById('studentsByYear');
+
+    const degreeChart = new Chart(degreeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ degree_labels|tojson }},
+            datasets: [{
+                data: {{ degree_counts|tojson }},
+                backgroundColor: [
+                    '#7B1113', '#2e7d32', '#1a365d', '#d69e2e', '#805ad5', '#dd6b20'
+                ],
+                borderWidth: 0,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    const yearChart = new Chart(yearCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ year_labels|tojson }},
+            datasets: [{
+                label: 'Students',
+                data: {{ year_counts|tojson }},
+                backgroundColor: '#7B1113',
+                borderRadius: 8,
+                barThickness: 40
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true, 
+                    grid: { borderDash: [5, 5] }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+
+<style>
+    .text-maroon { color: #7B1113; }
+</style>
+{% endblock %}

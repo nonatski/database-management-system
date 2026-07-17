@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{% set fn = student.get('FIRST_NAME') or student.get('first_name') or 'Student' %}{% set ln = student.get('LAST_NAME') or student.get('last_name') or 'Details' %}{{ fn }} {{ ln }} - UPLB CAFS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Student Details</h1>
+    <div>
+        <a href="{{ url_for('students.list_students') }}" class="btn btn-secondary">Back to List</a>
+        <a href="{{ url_for('students.edit_student', student_id=student.get('_id') or student.get('STUDENT_NO')) }}" class="btn btn-warning">Update Records</a>
+        <a href="{{ url_for('checklist.checklist_bsa2018_view', std_no=student.get('STUDENT_NO') or student.get('student_number')) }}" class="btn btn-success">Checklist 2018</a>
+        <form action="{{ url_for('students.delete_student', student_id=student.get('_id') or student.get('STUDENT_NO')) }}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this student?');">
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        {% set last_name = student.get('LAST_NAME') or student.get('last_name') or '' %}
+        {% set first_name = student.get('FIRST_NAME') or student.get('first_name') or '' %}
+        {% set mid_name = student.get('MID_NAME') or student.get('middle_name') or '' %}
+        <h3 class="card-title mb-0">{{ last_name }}, {{ first_name }} {{ mid_name }}</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Student Number:</strong> {{ student.get('STUDENT_NO') or student.get('student_number') or '' }}</p>
+                <p><strong>Program:</strong> {{ student.get('DEGREEE') or student.get('DEGREE') or student.get('program') or '' }}</p>
+                <p><strong>Year Level:</strong> {{ student.get('YEAR_LEVEL') or student.get('year_level') or '' }}</p>
+                <p><strong>Birthdate:</strong> {{ student.get('BIRTHDATE') or student.get('birthdate') or 'Not provided' }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Email:</strong> {{ student.get('email') or student.get('EMAIL') or student.get('E-MAIL') or 'Not provided' }}</p>
+                <p><strong>Contact Number:</strong> {{ student.get('contact_number') or student.get('CONTACT_NUMBER') or student.get('TEL_NO') or student.get('MOBILE') or 'Not provided' }}</p>
+                <p><strong>Address:</strong> {{ student.get('HOME_ADD') or student.get('HOME_ADD_') or student.get('HOME_ADDRESS') or student.get('home_address') or student.get('address') or 'Not provided' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>Grades</h2>
+{% if grades %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Course Code</th>
+                <th>Course Title</th>
+                <th>Units</th>
+                <th>Grade</th>
+                <th>Term</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for grade in grades %}
+            <tr>
+                <td>{{ grade.course_code }}</td>
+                <td>{{ grade.course_title }}</td>
+                <td>{{ grade.units }}</td>
+                <td>{{ grade.grade }}</td>
+                <td>{{ grade.term }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No grades found for this student.
+</div>
+{% endif %}
+{% endblock %}

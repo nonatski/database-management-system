@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Variable Units Registered{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Variable Units Registered</h1>
+  </div>
+
+  <form action="{{ url_for('main.variable_units') }}" method="get" class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label for="student_no" class="form-label">Student Number</label>
+      <input type="text" id="student_no" name="student_no" value="{{ student_query }}" class="form-control" placeholder="Enter Student Number">
+    </div>
+    <div class="col-md-3 align-self-end">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  {% if student %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Name:</strong>
+            {{ student.LAST_NAME if student.LAST_NAME else student.last_name if student.last_name else '' }},
+            {{ student.FIRST_NAME if student.FIRST_NAME else student.first_name if student.first_name else '' }}
+            {{ student.MID_NAME if student.MID_NAME else student.middle_name if student.middle_name else '' }}
+          </p>
+          <p><strong>Student Number:</strong> {{ student.STUDENT_NO if student.STUDENT_NO else student.student_number if student.student_number else '' }}</p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Major:</strong> {{ major_desc }}</p>
+          <p><strong>Adviser:</strong> {{ adviser }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if ue_rows and ue_rows|length > 0 %}
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>TERM</th>
+            <th>COURSE</th>
+            <th>UNITS</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in ue_rows %}
+          <tr>
+            <td>{{ r.TERM if r.TERM else r.term if r.term else '' }}</td>
+            <td>{{ r.COURSE if r.COURSE else r.course_code if r.course_code else r.code if r.code else '' }}</td>
+            <td>{{ r.UNITS if r.UNITS else r.units if r.units else '' }}</td>
+            <td>{{ r.FINAL_GRD if r.FINAL_GRD else '' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% elif student_query %}
+  <div class="alert alert-info">No records found.</div>
+  {% endif %}
+
+  
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Student - UPLB CAFS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Update Student Records</h1>
+    <a href="{{ url_for('students.view_student', student_id=student.get('_id') or student.get('STUDENT_NO')) }}" class="btn btn-secondary">Back to Details</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form action="{{ url_for('students.edit_student', student_id=student.get('_id') or student.get('STUDENT_NO')) }}" method="post">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="student_number" class="form-label">Student Number</label>
+                    <input type="text" class="form-control" id="student_number" name="student_number" value="{{ student.get('STUDENT_NO') or student.get('student_number') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="program" class="form-label">Program</label>
+                    <input type="text" class="form-control" id="program" name="program" value="{{ student.get('DEGREEE') or student.get('DEGREE') or student.get('program') }}" required>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ student.get('LAST_NAME') or student.get('last_name') }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ student.get('FIRST_NAME') or student.get('first_name') }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="middle_name" class="form-label">Middle Name</label>
+                    <input type="text" class="form-control" id="middle_name" name="middle_name" value="{{ student.get('MID_NAME') or student.get('middle_name') }}">
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="year_level" class="form-label">Year Level</label>
+                    {% set yl = student.get('YEAR_LEVEL') or student.get('year_level') %}
+                    <select class="form-select" id="year_level" name="year_level" required>
+                        <option value="1" {% if yl == 1 or yl == '1' %}selected{% endif %}>1st Year</option>
+                        <option value="2" {% if yl == 2 or yl == '2' %}selected{% endif %}>2nd Year</option>
+                        <option value="3" {% if yl == 3 or yl == '3' %}selected{% endif %}>3rd Year</option>
+                        <option value="4" {% if yl == 4 or yl == '4' %}selected{% endif %}>4th Year</option>
+                        <option value="5" {% if yl == 5 or yl == '5' %}selected{% endif %}>5th Year</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ student.get('email') or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="contact_number" class="form-label">Contact Number</label>
+                    <input type="text" class="form-control" id="contact_number" name="contact_number" value="{{ student.get('contact_number') or '' }}">
+                </div>
+            </div>
+            <div class="text-end">
+                <button type="submit" class="btn btn-success">Save Records</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

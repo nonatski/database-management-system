@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Students - CAFS DBMS{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h1 class="h2 fw-bold mb-1">Students</h1>
+        <p class="text-muted">Manage student records and academic profiles.</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="btn-group shadow-sm">
+            <a href="{{ url_for('students.add_student') }}" class="btn btn-success">
+                <i class="bi bi-person-plus me-1"></i> Add New Student
+            </a>
+            <a href="{{ url_for('students.get_students_by_major') }}" class="btn btn-info text-white">
+                <i class="bi bi-funnel me-1"></i> By Major
+            </a>
+            <a href="{{ url_for('students.sap_input') }}" class="btn btn-warning">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> SAP
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+        <form action="{{ url_for('students.search_students') }}" method="get" class="row g-2">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="query" class="form-control border-start-0 ps-0 bg-white" placeholder="Search by name or student number..." value="{{ query|default('') }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if students %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">Student Records</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="toggleColumns">
+            <i class="bi bi-layout-three-columns me-1"></i> Toggle Columns
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="studentsTable">
+                <thead>
+                    <tr>
+                        <th class="essential">Student No</th>
+                        <th class="essential">Name</th>
+                        <th class="optional">Sex</th>
+                        <th class="optional">Degree</th>
+                        <th class="optional">Major</th>
+                        <th class="essential text-center">Status</th>
+                        <th class="actions text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td class="essential fw-bold text-primary">{{ student.get('STUDENT_NO') or '' }}</td>
+                        <td class="essential">
+                            <div class="fw-bold">{{ student.get('LAST_NAME') }}, {{ student.get('FIRST_NAME') }}</div>
+                            <div class="small text-muted">{{ student.get('MID_NAME') or '' }}</div>
+                        </td>
+                        <td class="optional">{{ student.get('SEX') or '' }}</td>
+                        <td class="optional small">{{ student.get('DEGREE') or student.get('DEGREEE') or '' }}</td>
+                        <td class="optional small">{{ student.get('MAJOR') or '' }}</td>
+                        <td class="essential text-center">
+                            {% set status = student.get('STATUS', '').upper() %}
+                            <span class="badge rounded-pill {% if status == 'ENROLLED' %}bg-success{% elif status == 'GRADUATED' %}bg-info{% else %}bg-secondary{% endif %} bg-opacity-10 {% if status == 'ENROLLED' %}text-success{% elif status == 'GRADUATED' %}text-info{% else %}text-secondary{% endif %} px-3">
+                                {{ status or 'UNKNOWN' }}
+                            </span>
+                        </td>
+                        <td class="actions text-end pe-4">
+                            <div class="btn-group btn-group-sm shadow-sm">
+                                <a href="{{ url_for('students.view_student', student_id=student.get('STUDENT_NO')) }}" class="btn btn-white border" title="View Profile">
+                                    <i class="bi bi-eye text-primary"></i>
+                                </a>
+                                <a href="{{ url_for('checklist.checklist_bsa2018_view', std_no=student.get('STUDENT_NO')) }}" class="btn btn-white border" title="Checklist 2018">
+                                    <i class="bi bi-list-check text-success"></i>
+                                </a>
+                                <a href="{{ url_for('students.generate_sap_report', student_no=student.get('STUDENT_NO')) }}" class="btn btn-white border" title="SAP Report">
+                                    <i class="bi bi-file-earmark-spreadsheet text-warning"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-4"><i class="bi bi-people"></i></div>
+    <h3 class="text-muted">No students found</h3>
+    <p class="text-muted mb-4">Try adjusting your search query or adding a new student.</p>
+    <a href="{{ url_for('students.add_student') }}" class="btn btn-primary">Add New Student</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.getElementById('toggleColumns');
+    if (toggleBtn) {
+        const optionalCols = document.querySelectorAll('.optional');
+        if (window.innerWidth < 992) {
+            optionalCols.forEach(col => col.style.display = 'none');
+        }
+        toggleBtn.addEventListener('click', function() {
+            optionalCols.forEach(col => {
+                col.style.display = col.style.display === 'none' ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

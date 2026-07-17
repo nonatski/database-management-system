@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP - {{ student_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { padding: 0; margin: 0; }
+            .container { width: 100%; max-width: none; }
+        }
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background-color: #f8f9fa;
+        }
+        .sap-container {
+            background-color: white;
+            padding: 40px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header-text h5, .header-text h6 {
+            margin: 2px 0;
+            font-weight: normal;
+        }
+        .student-info {
+            margin-bottom: 20px;
+        }
+        .student-info .row {
+            margin-bottom: 5px;
+        }
+        .student-info .label {
+            width: 80px;
+            display: inline-block;
+        }
+        .student-info .value {
+            border-bottom: 1px solid black;
+            display: inline-block;
+            min-width: 200px;
+            font-weight: bold;
+        }
+        .sap-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .sap-table th, .sap-table td {
+            border: 1px solid black;
+            padding: 4px 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .sap-table th {
+            background-color: #f2f2f2;
+            vertical-align: middle;
+        }
+        .sap-table td.text-start {
+            text-align: left;
+        }
+        .summary-section {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .summary-table {
+            width: 400px;
+        }
+        .summary-table td {
+            padding: 2px 5px;
+        }
+        .summary-table .value-box {
+            border: 1px solid black;
+            width: 80px;
+            text-align: center;
+            display: inline-block;
+        }
+        .remarks-line {
+            border-bottom: 1px solid black;
+            width: 100%;
+            height: 25px;
+            margin-top: 10px;
+        }
+        .signature-section {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .signature-box {
+            text-align: center;
+            width: 300px;
+        }
+        .signature-name {
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 0;
+        }
+        .signature-title {
+            font-size: 12px;
+        }
+        .footer-ref {
+            font-size: 10px;
+            text-align: right;
+            margin-top: 30px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container no-print mt-3">
+        <button onclick="window.print()" class="btn btn-success">Print SAP Report</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editSignatoriesModal">
+            Edit Signatories
+        </button>
+        <a href="{{ url_for('students.sap_input') }}" class="btn btn-secondary">Back</a>
+        <a href="{{ url_for('students.sap_input') }}" class="btn btn-outline-secondary">New Search</a>
+        <hr>
+    </div>
+
+    <!-- Edit Signatories Modal -->
+    <div class="modal fade no-print" id="editSignatoriesModal" tabindex="-1" aria-labelledby="editSignatoriesModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editSignatoriesModalLabel">Edit Signatories</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Checked By (Name)</label>
+                        <input type="text" id="checkedByName" class="form-control" value="{{ signatories.chkname }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Checked By (Title)</label>
+                        <input type="text" id="checkedByTitle" class="form-control" value="{{ signatories.chktitle }}">
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="form-label">Certified Correct (Name)</label>
+                        <input type="text" id="certifiedByName" class="form-control" value="{{ signatories.collegesec }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Certified Correct (Title)</label>
+                        <input type="text" id="certifiedByTitle" class="form-control" value="{{ signatories.sectitle }}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="updateSignatories()">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sap-container mx-auto" style="max-width: 900px;">
+            <div class="row align-items-center mb-0">
+                <div class="col-2 text-center">
+                    <img src="{{ url_for('static', filename='img/up-seal.png') }}" alt="UP Seal" style="height: 80px;">
+                </div>
+                <div class="col-8 text-center">
+                    <div style="font-size: 1.1rem; font-weight: bold;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+                    <div style="font-size: 1rem;">UNIVERSITY OF THE PHILIPPINES LOS BAÑOS</div>
+                    <div style="font-size: 0.85rem; margin-top: 4px;">Rm. 204, AG. Samonte Bldg., UP Los Baños, College, Laguna 4031 Philippines</div>
+                    <div style="font-size: 0.85rem;">+63 49 536 2329 | cafs_ocs.uplb@up.edu.ph</div>
+                    <div style="font-size: 1.1rem; font-weight: bold; margin-top: 10px;">OFFICE OF THE COLLEGE SECRETARY</div>
+                </div>
+                <div class="col-2 text-center">
+                    <img src="{{ url_for('static', filename='img/cafs-logo-new.png') }}" alt="CAFS Logo" style="height: 80px;">
+                </div>
+            </div>
+            <div class="border-top border-dark mt-2 mb-4" style="border-width: 2px !important;"></div>
+
+            <div class="student-info">
+                <div class="row">
+                    <div class="col-8">
+                        <span class="label">Name</span>
+                        <span class="value" style="width: 80%;">{{ student_name }}</span>
+                    </div>
+                    <div class="col-4 text-end">
+                        <span class="label">Student No.</span>
+                        <span class="value" style="min-width: 120px;">{{ student_no }}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <span class="label">Course</span>
+                        <span class="value" style="width: 87%;">{{ course_name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="text-center mb-3"><strong>SUMMARY OF ACADEMIC PERFORMANCE</strong></h5>
+
+            <table class="sap-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width: 15%;">TERM</th>
+                        <th rowspan="2" style="width: 10%;">UNITS ENROLLED</th>
+                        <th rowspan="2" style="width: 10%;">UNITS EARNED</th>
+                        <th rowspan="2" style="width: 10%;">UNITS FAILED</th>
+                        <th rowspan="2" style="width: 10%;">% FAILURE</th>
+                        <th rowspan="2" style="width: 15%;">ACADEMIC STANDING</th>
+                        <th colspan="2">REMARKS</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 12%;">No. Units with INC / 4.0 / DRP</th>
+                        <th style="width: 18%;">Previous action & by whom (if any)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="text-start">{{ row.term }}</td>
+                        <td>{{ row.units_enrolled|int if row.units_enrolled == row.units_enrolled|int else "%.1f"|format(row.units_enrolled) }}</td>
+                        <td>{{ row.units_earned|int if row.units_earned == row.units_earned|int else "%.1f"|format(row.units_earned) }}</td>
+                        <td>{{ row.units_failed|int if row.units_failed == row.units_failed|int else "%.1f"|format(row.units_failed) }}</td>
+                        <td>{{ "%.2f"|format(row.fail_percent) }}</td>
+                        <td>{{ row.standing }}</td>
+                        <td>{{ row.inc_drp_4|int if row.inc_drp_4 > 0 else "" }}</td>
+                        <td>{{ row.remarks }}</td>
+                    </tr>
+                    {% endfor %}
+                    {# Add empty rows to fill space like in the image #}
+                    {% if rows|length < 6 %}
+                    {% for i in range(6 - rows|length) %}
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+
+            <div class="summary-section">
+                <table class="summary-table">
+                    <tr>
+                        <td>Total Number of Years of Actual Residency</td>
+                        <td><span class="value-box">{{ summary.residency }}</span></td>
+                    </tr>
+                    <tr>
+                        <td>Total Units Earned</td>
+                        <td><span class="value-box">{{ summary.total_earned|int }}</span></td>
+                    </tr>
+                    <tr>
+                        <td>Total Units Required by the Degree Program</td>
+                        <td><span class="value-box">{{ summary.total_required }}</span></td>
+                    </tr>
+                    <tr>
+                        <td>Total Units Remaining</td>
+                        <td><span class="value-box">{{ summary.total_remaining|int }}</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="mt-4">
+                <p class="mb-0">Remarks</p>
+                <div class="remarks-line"></div>
+                <div class="remarks-line"></div>
+            </div>
+
+            <div class="signature-section">
+                <div class="signature-box">
+                    <p>Checked by</p>
+                    <div style="margin-top: 40px;">
+                        <p class="signature-name" id="displayCheckedByName">{{ signatories.chkname }}</p>
+                        <p class="signature-title" id="displayCheckedByTitle">{{ signatories.chktitle }}</p>
+                    </div>
+                </div>
+                <div class="signature-box">
+                    <p>Certified Correct</p>
+                    <div style="margin-top: 40px;">
+                        <p class="signature-name" id="displayCertifiedByName">{{ signatories.collegesec }}</p>
+                        <p class="signature-title" id="displayCertifiedByTitle">{{ signatories.sectitle }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-ref">
+                <!-- Footer removed as requested -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updateSignatories() {
+            const checkedByName = document.getElementById('checkedByName').value;
+            const checkedByTitle = document.getElementById('checkedByTitle').value;
+            const certifiedByName = document.getElementById('certifiedByName').value;
+            const certifiedByTitle = document.getElementById('certifiedByTitle').value;
+
+            document.getElementById('displayCheckedByName').innerText = checkedByName;
+            document.getElementById('displayCheckedByTitle').innerText = checkedByTitle;
+            document.getElementById('displayCertifiedByName').innerText = certifiedByName;
+            document.getElementById('displayCertifiedByTitle').innerText = certifiedByTitle;
+
+            // Save to database
+            fetch('/api/signatories', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    type: 'sap',
+                    checked_name: checkedByName,
+                    checked_title: checkedByTitle,
+                    certified_name: certifiedByName,
+                    certified_title: certifiedByTitle
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Signatories updated successfully');
+                } else {
+                    console.error('Error updating signatories:', data.error);
+                    alert('Error saving signatories to database. Changes are applied only for this view.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error saving signatories to database. Changes are applied only for this view.');
+            });
+
+            // Close the modal
+            const modalElement = document.getElementById('editSignatoriesModal');
+            const modal = bootstrap.Modal.getInstance(modalElement);
+            modal.hide();
+        }
+    </script>
+</body>
+</html>

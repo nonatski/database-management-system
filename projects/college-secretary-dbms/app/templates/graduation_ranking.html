@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Graduation Ranking{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Graduation Ranking</h1>
+    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Filters</div>
+    <div class="card-body">
+      <form action="{{ url_for('main.graduation_ranking') }}" method="get" class="row g-3">
+        <div class="col-md-4">
+          <label for="program_code" class="form-label">Program</label>
+          <select id="program_code" name="program_code" class="form-select">
+            <option value="">All</option>
+            <option value="A" {% if selected_program == 'A' %}selected{% endif %}>BS Agriculture</option>
+            <option value="F" {% if selected_program == 'F' %}selected{% endif %}>BS Food Technology/BS Food Science and Technology</option>
+            <option value="B" {% if selected_program == 'B' %}selected{% endif %}>BS Agricultural Biotechnology</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="semester" class="form-label">Semester</label>
+          <select id="semester" name="semester" class="form-select">
+            <option value="">Any</option>
+            <option value="First Semester" {% if selected_semester == 'First Semester' %}selected{% endif %}>First Semester</option>
+            <option value="Second Semester" {% if selected_semester == 'Second Semester' %}selected{% endif %}>Second Semester</option>
+            <option value="Summer/Midyear" {% if selected_semester == 'Summer/Midyear' %}selected{% endif %}>Summer/Midyear</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="ay" class="form-label">Graduation AY</label>
+          <input id="ay" name="ay" type="text" class="form-control" placeholder="e.g., 2023-2024" value="{{ selected_ay }}" />
+        </div>
+        <div class="col-md-12 d-flex align-items-end">
+          <div class="d-grid gap-2 w-100">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="{{ url_for('main.graduation_ranking') }}" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </div>
+      </form>
+      {% if grad_term_code %}
+      <div class="mt-3"><span class="badge bg-info">GRADTERM: {{ grad_term_code }}</span></div>
+      {% else %}
+      <div class="mt-3"><span class="badge bg-secondary">GRADTERM: Any</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Results</div>
+    <div class="card-body">
+      {% if results %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+          <thead>
+            <tr>
+              <th>Student No</th>
+              <th>Name</th>
+              <th>Program Code</th>
+              <th class="text-end">GWA</th>
+              <th>Grad Term</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td>{{ r.STUDENT_NO }}</td>
+              <td>{{ r.LAST_NAME }}, {{ r.FIRST_NAME }} {{ r.MID_NAME }}</td>
+              <td>{{ r.DEGREEE }}</td>
+              <td class="text-end">{% if r.GWA is not none %}{{ '%.3f'|format(r.GWA) }}{% else %}N/A{% endif %}</td>
+              <td>{{ r.GRAD_TERM }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if total and limit %}
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <small class="text-muted">Showing {{ ((page-1)*limit)+1 }}–{{ ((page-1)*limit)+results|length }} of {{ total }}</small>
+        <div class="btn-group">
+          {% if page > 1 %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.graduation_ranking', program_code=selected_program, semester=selected_semester, ay=selected_ay, page=page-1) }}">Prev</a>
+          {% endif %}
+          {% if ((page)*limit) < total %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.graduation_ranking', program_code=selected_program, semester=selected_semester, ay=selected_ay, page=page+1) }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="alert alert-info">No matching students found.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Advisees - {{ adviser }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Advisees of {{ adviser }}</h1>
+    <div>
+      <a href="{{ url_for('advisers.adviser_report', adviser_name=adviser) }}" class="btn btn-primary">Generate Grad Report</a>
+      <a href="{{ url_for('advisers.adviser_report', adviser_name=adviser, all=1) }}" class="btn btn-info">Generate All Report</a>
+      <a href="{{ url_for('advisers.advisers_index') }}" class="btn btn-secondary">Back to Advisers</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Advisees List</div>
+    <div class="card-body">
+      {% if advisees %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+          <thead>
+            <tr>
+              <th>Student No</th>
+              <th>Last Name</th>
+              <th>First Name</th>
+              <th>Middle Name</th>
+              <th>Program</th>
+              <th class="text-end">Year Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in advisees %}
+            <tr>
+              <td>{{ s.STUDENT_NO }}</td>
+              <td>{{ s.LAST_NAME }}</td>
+              <td>{{ s.FIRST_NAME }}</td>
+              <td>{{ s.MID_NAME }}</td>
+              <td>{{ s.PROGRAM }}</td>
+              <td class="text-end">{{ s.YEAR_LEVEL }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="alert alert-info">No advisees found for {{ adviser }}.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

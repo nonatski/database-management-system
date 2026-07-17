@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    @page { size: A4; margin: 5mm; }
+    @media print {
+        .navbar, .btn, footer, .d-print-none { display: none !important; }
+        .checklist-container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        body { margin: 0; padding: 0; }
+        .year-title { margin: 5px 0 2px !important; }
+        .sem-title { margin: 2px 0 !important; }
+        .border-thick { border-top: 1px solid black !important; }
+    }
+    .checklist-container { font-family: 'Arial', sans-serif; max-width: 900px; margin: 0 auto; background: white; padding: 10px; color: black; }
+    .checklist-table { width: 100%; border-collapse: collapse; margin-bottom: 2px; }
+    .checklist-table th, .checklist-table td { border: none; padding: 1px 2px; font-size: 9px; }
+    .checklist-table th { border-bottom: 1px solid black; font-weight: bold; text-align: center; }
+    .checklist-header { text-align: center; margin-bottom: 10px; }
+    .sem-title { font-size: 10px; font-weight: bold; text-align: center; margin: 5px 0; }
+    .year-title { font-size: 11px; font-weight: bold; text-align: center; margin: 10px 0 2px; border-top: 1px solid #ccc; padding-top: 5px; }
+    .meta-info { font-size: 10px; margin-bottom: 5px; }
+    .meta-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .meta-col { width: 48%; }
+    .label { font-weight: normal; margin-bottom: 1px; }
+    .value { font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+    .checklist-title { text-align: center; font-weight: bold; font-size: 12px; margin: 10px 0; letter-spacing: 2px; }
+    .major-line { font-weight: bold; font-size: 10px; margin-bottom: 5px; }
+    .text-center { text-align: center; }
+    .text-end { text-align: right; }
+    .blank-line { border-bottom: 1px solid black; min-width: 60px; display: inline-block; }
+    .no-border { border: none !important; }
+</style>
+
+<div class="container checklist-container">
+    <div class="d-flex justify-content-end mb-3 d-print-none">
+        <a href="{{ url_for('checklist.checklist_generate') }}" class="btn btn-secondary me-2">Generate another one</a>
+        <button onclick="window.print()" class="btn btn-primary">Print / Save PDF</button>
+    </div>
+
+    <!-- Header -->
+    <div class="checklist-header">
+        <div style="font-size: 11px; font-weight: bold;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+        <div style="font-size: 10px;">University of the Philippines Los Baños</div>
+        <div style="font-size: 11px; font-weight: bold;">OFFICE OF THE COLLEGE SECRETARY</div>
+    </div>
+
+    <!-- Student Info -->
+    <div class="meta-info">
+        <div class="meta-row">
+            <div class="meta-col">
+                <div class="label">Name</div>
+                <div class="value" style="border-bottom: 1px solid black; min-height: 1.2em;">{{ student_name }}</div>
+                <div class="label">Degree</div>
+                <div class="value" style="border-bottom: 1px solid black; min-height: 1.2em;">Bachelor of Science in {{ degree_name }}</div>
+            </div>
+            <div class="meta-col">
+                <div class="label">Student Number</div>
+                <div class="value" style="border-bottom: 1px solid black; min-height: 1.2em;">{{ student_no }}</div>
+                <div class="label">Adviser</div>
+                <div class="value" style="border-bottom: 1px solid black; min-height: 1.2em;">{{ adviser }}</div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="checklist-title">B2020T C H E C K L I S T</div>
+    <div class="major-line">Major {{ major }}</div>
+
+    <!-- Semester Headers -->
+    <div class="row g-0">
+        <div class="col-6 text-center sem-title">FIRST SEMESTER</div>
+        <div class="col-6 text-center sem-title">SECOND SEMESTER</div>
+    </div>
+
+    <!-- Checklist Body -->
+    {% for year_key in ['FIRST YEAR', 'SECOND YEAR', 'THIRD YEAR', 'FOURTH YEAR'] %}
+        <div class="year-title">{{ year_key }}</div>
+        {% set semesters = curriculum.get(year_key, {}) %}
+        {% set first_courses = semesters.get('FIRST SEMESTER', []) %}
+        {% set second_courses = semesters.get('SECOND SEMESTER', []) %}
+        
+        <div class="row g-0">
+            <!-- First Semester Column -->
+            <div class="col-6 pe-1">
+                <table class="checklist-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%; text-align: left;">COURSE & NUMBER</th>
+                            <th style="width: 10%">FINAL</th>
+                            <th style="width: 10%">CO/RVL</th>
+                            <th style="width: 30%">TERM</th>
+                            <th style="width: 10%">UNITS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(max(first_courses|length, second_courses|length)) %}
+                            {% if i < first_courses|length %}
+                                {% set course = first_courses[i] %}
+                                {% set is_empty = not course.final and course.label %}
+                                <tr>
+                                    <td class="{% if is_empty %}no-border{% endif %}">
+                                        {% if is_empty %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}
+                                            <span class="blank-line"></span>
+                                        {% else %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}{{ course.display_code or course.code }}
+                                            {% if course.activity_name %}<br><small>({{ course.activity_name }})</small>{% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">{{ course.final or '' }}</td>
+                                    <td class="text-center">{{ course.co_rvl or '' }}</td>
+                                    <td class="text-center">{{ course.term or '' }}</td>
+                                    <td class="text-center">{{ course.units }}</td>
+                                </tr>
+                            {% else %}
+                                <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Second Semester Column -->
+            <div class="col-6 ps-1">
+                <table class="checklist-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%; text-align: left;">COURSE & NUMBER</th>
+                            <th style="width: 10%">FINAL</th>
+                            <th style="width: 10%">CO/RVL</th>
+                            <th style="width: 30%">TERM</th>
+                            <th style="width: 10%">UNITS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(max(first_courses|length, second_courses|length)) %}
+                            {% if i < second_courses|length %}
+                                {% set course = second_courses[i] %}
+                                {% set is_empty = not course.final and course.label %}
+                                <tr>
+                                    <td class="{% if is_empty %}no-border{% endif %}">
+                                        {% if is_empty %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}
+                                            <span class="blank-line"></span>
+                                        {% else %}
+                                            {% if course.label %}{{ course.label }}:{% endif %}{{ course.display_code or course.code }}
+                                            {% if course.activity_name %}<br><small>({{ course.activity_name }})</small>{% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">{{ course.final or '' }}</td>
+                                    <td class="text-center">{{ course.co_rvl or '' }}</td>
+                                    <td class="text-center">{{ course.term or '' }}</td>
+                                    <td class="text-center">{{ course.units }}</td>
+                                </tr>
+                            {% else %}
+                                <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Midyear Term if any (placed after Third Year) -->
+        {% if year_key == 'THIRD YEAR' %}
+            {% set midyear = curriculum.get('MIDYEAR TERM', {}).get('MIDYEAR', []) %}
+            {% if midyear %}
+            <div class="row g-0 mt-2">
+                <div class="col-12">
+                    <div class="sem-title" style="text-align: left; padding-left: 5px;">MIDYEAR TERM</div>
+                    <table class="checklist-table" style="width: 50%;">
+                        <tbody>
+                            {% for course in midyear %}
+                            {% set is_empty = not course.final and course.label %}
+                            <tr>
+                                <td style="width: 40%">
+                                    {% if is_empty %}
+                                        {% if course.label %}{{ course.label }}:{% endif %}
+                                        <span class="blank-line"></span>
+                                    {% else %}
+                                        {% if course.label %}{{ course.label }}:{% endif %}{{ course.code }}
+                                    {% endif %}
+                                </td>
+                                <td style="width: 10%" class="text-center">{{ course.final or '' }}</td>
+                                <td style="width: 10%" class="text-center">{{ course.co_rvl or '' }}</td>
+                                <td style="width: 30%" class="text-center">{{ course.term or '' }}</td>
+                                <td style="width: 10%" class="text-center">{{ course.units }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- Footer -->
+    <div class="mt-4" style="font-size: 11px; border-top: 1px solid black; padding-top: 10px; font-weight: bold; text-align: right;">
+        TOTAL UNITS EARNED .............. {{ total_units_earned|int }} / {{ total_curriculum_units|int }}
+    </div>
+
+    <!-- Special Tagged Courses ([X]) Section -->
+    {% if x_courses %}
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="year-title" style="margin-top: 5px;">SPECIAL / TAGGED COURSES ([X])</div>
+            <table class="checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%; text-align: left;">COURSE & NUMBER</th>
+                        <th style="width: 10%">FINAL</th>
+                        <th style="width: 10%">CO/RVL</th>
+                        <th style="width: 30%">TERM</th>
+                        <th style="width: 10%">UNITS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in x_courses %}
+                    <tr class="course-row">
+                        <td>{{ course.display_code or course.code }}</td>
+                        <td class="text-center">{{ course.final or '' }}</td>
+                        <td class="text-center">{{ course.co_rvl or '' }}</td>
+                        <td class="text-center">{{ course.term or '' }}</td>
+                        <td class="text-center">{{ course.units }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

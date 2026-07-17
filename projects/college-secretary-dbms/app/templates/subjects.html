@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Subjects - UPLB CAFS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">All Subjects</h1>
+    
+    {% if subjects %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subject in subjects %}
+                        <tr>
+                            <td>{{ subject.course_code }}</td>
+                            <td>{{ subject.course_title }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No subjects found in the database.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

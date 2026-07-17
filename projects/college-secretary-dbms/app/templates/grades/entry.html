@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Submission of Grades - College Secretary DBMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center text-uppercase">Submission of Grades for Removal of "4.00" and Completion of "INC" Grades</h2>
+
+    <div class="row">
+        <!-- Left Column: Search and Form -->
+        <div class="col-md-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Student</h5>
+                </div>
+                <div class="card-body">
+                    <div class="input-group mb-3">
+                        <input type="text" id="search_student_no" class="form-control" placeholder="Student No. (Exclude hyphen/dash) *">
+                        <button class="btn btn-primary" type="button" id="btn_search">Search</button>
+                    </div>
+                    <div id="search_status" class="small mt-1"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Grade Entry Form</h5>
+                </div>
+                <div class="card-body">
+                    <form id="grade_entry_form" method="POST" action="{{ url_for('grades_entry.entry') }}">
+                        <!-- Student No (Hidden, but filled by search) -->
+                        <input type="hidden" name="student_no" id="hidden_student_no">
+
+                        <div class="mb-3">
+                            <label for="term" class="form-label">Term/Semester of Incurred 4.00/INC Grades *</label>
+                            <input type="text" class="form-control" id="term" name="term" required placeholder="e.g. Second Trimester (2024-2025)">
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="course_code" class="form-label">Class *</label>
+                                <input type="text" class="form-control" id="course_code" name="course_code" required placeholder="e.g. AGRI 11">
+                                <div class="form-text">Course Code/Class</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="grade" class="form-label">Incurred Grade (4.00/INC)</label>
+                                <input type="text" class="form-control" id="grade" name="grade" placeholder="e.g. 4.00 or INC">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="completion_grade" class="form-label">Completion/Removal Grade</label>
+                                <input type="text" class="form-control" id="completion_grade" name="completion_grade" placeholder="e.g. 1.50">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="units" class="form-label">Units</label>
+                                <input type="number" step="0.5" class="form-control" id="units" name="units" placeholder="e.g. 3.0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="remarks" class="form-label">Remarks</label>
+                                <input type="text" class="form-control" id="remarks" name="remarks" placeholder="Optional remarks...">
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg" id="btn_submit" disabled>Save Grade Record</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Student Details and History -->
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Student Details</h5>
+                </div>
+                <div class="card-body" id="student_details_body">
+                    <p class="text-muted italic">Search for a student to view their details.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Transaction History</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Class</th>
+                                    <th>Final</th>
+                                    <th>Comp.</th>
+                                    <th>Term</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction_history_body">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">No history available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnSearch = document.getElementById('btn_search');
+    const inputSearch = document.getElementById('search_student_no');
+    const searchStatus = document.getElementById('search_status');
+    const studentDetailsBody = document.getElementById('student_details_body');
+    const historyBody = document.getElementById('transaction_history_body');
+    const hiddenStudentNo = document.getElementById('hidden_student_no');
+    const btnSubmit = document.getElementById('btn_submit');
+
+    function performSearch() {
+        const studentNo = inputSearch.value.trim();
+        if (!studentNo) return;
+
+        searchStatus.innerHTML = '<span class="text-info">Searching...</span>';
+        
+        fetch(`/grades/search_student?student_no=${studentNo}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    searchStatus.innerHTML = '<span class="text-success">Student found!</span>';
+                    hiddenStudentNo.value = data.student.student_no;
+                    btnSubmit.disabled = false;
+
+                    // Update student details
+                    studentDetailsBody.innerHTML = `
+                            <div class="mb-2"><strong>Name:</strong> ${data.student.name}</div>
+                            <div class="mb-2"><strong>Student No:</strong> ${data.student.student_no}</div>
+                            <div class="mb-2"><strong>Degree:</strong> ${data.student.degree}</div>
+                            <div class="mb-2"><strong>Major:</strong> ${data.student.major}</div>
+                            <div class="mb-2"><strong>Email:</strong> ${data.student.email || 'N/A'}</div>
+                            <div class="mb-0"><strong>Contact No:</strong> ${data.student.contact_number || 'N/A'}</div>
+                        `;
+
+                    // Update history
+                    if (data.history && data.history.length > 0) {
+                        historyBody.innerHTML = data.history.map(h => `
+                            <tr>
+                                <td>${h.course_code}</td>
+                                <td>${h.grade}</td>
+                                <td>${h.completion_removal}</td>
+                                <td>${h.term}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        historyBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No history found for this student</td></tr>';
+                    }
+                } else {
+                    searchStatus.innerHTML = `<span class="text-danger">${data.message}</span>`;
+                    studentDetailsBody.innerHTML = '<p class="text-muted italic">Search for a student to view their details.</p>';
+                    historyBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No history available</td></tr>';
+                    hiddenStudentNo.value = '';
+                    btnSubmit.disabled = true;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                searchStatus.innerHTML = '<span class="text-danger">Error searching for student.</span>';
+            });
+    }
+
+    btnSearch.addEventListener('click', performSearch);
+    inputSearch.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') performSearch();
+    });
+});
+</script>
+{% endblock %}

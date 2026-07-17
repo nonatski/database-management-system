@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Get Students by Major - UPLB CAFS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Get Students by Major</h4>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="major" class="form-label">Select Major</label>
+                            <select class="form-select" id="major" name="major" required>
+                                <option value="">-- Select Major --</option>
+                                {% for major in available_majors %}
+                                    <option value="{{ major }}" {% if selected_major == major %}selected{% endif %}>{{ major }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Choose the major to retrieve all students</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('students.list_students') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Get Students</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if students and student_count > 0 %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Students Majoring in {{ selected_major }} ({{ student_count }} found)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student No</th>
+                                    <th>Last Name</th>
+                                    <th>First Name</th>
+                                    <th>Middle Name</th>
+                                    <th>Sex</th>
+                                    <th>Degree</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.STUDENT_NO if student.STUDENT_NO else student.student_number }}</td>
+                                    <td>{{ student.LAST_NAME if student.LAST_NAME else student.last_name }}</td>
+                                    <td>{{ student.FIRST_NAME if student.FIRST_NAME else student.first_name }}</td>
+                                    <td>{{ student.MID_NAME if student.MID_NAME else student.middle_name }}</td>
+                                    <td>{{ student.SEX if student.SEX else student.sex }}</td>
+                                    <td>{{ student.DEGREE if student.DEGREE else student.DEGREEE if student.DEGREEE else student.program }}</td>
+                                    <td>{{ student.STATUS if student.STATUS else student.status }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Available Majors</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for major in available_majors %}
+                            <div class="col-md-3 col-sm-4 col-6 mb-2">
+                                <span class="badge bg-info text-dark">{{ major }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

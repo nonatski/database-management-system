@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Summary of Academic Performance (SAP)</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Enter a student number to generate the Summary of Academic Performance.</p>
+                    <form action="{{ url_for('students.generate_sap_report') }}" method="GET">
+                        <div class="mb-3">
+                            <label for="student_no" class="form-label">Student Number</label>
+                            <input type="text" class="form-control" id="student_no" name="student_no" placeholder="e.g., 2021-68546" required autofocus>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Generate Report</button>
+                            <a href="{{ url_for('students.list_students') }}" class="btn btn-outline-secondary">Back to Student List</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

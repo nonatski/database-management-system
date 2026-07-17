@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    @page { size: A4; margin: 10mm; }
+    @media print {
+        .navbar, .btn, footer, .d-print-none { display: none !important; }
+        .checklist-container { width: 100%; margin: 0; padding: 0; }
+        body { margin: 0; padding: 0; }
+    }
+    .checklist-table th, .checklist-table td { border: 1px solid black; padding: 3px; font-size: 10px; }
+    .checklist-header { text-align: center; margin-bottom: 20px; }
+    .checklist-table { margin-bottom: 10px; width: 100%; }
+    .sem-title { font-size: 11px; font-weight: 700; text-transform: uppercase; text-align: center; margin: 6px 0; }
+    .year-title { font-size: 11px; font-weight: 700; text-transform: uppercase; text-align: center; margin: 8px 0 4px; }
+    .meta-row { font-size: 11px; }
+    .meta-row strong { font-weight: 700; }
+</style>
+
+<div class="container checklist-container">
+    <div class="d-flex justify-content-end mb-3 d-print-none">
+        <a href="{{ url_for('checklist.checklist_generate') }}" class="btn btn-secondary me-2">Generate another one</a>
+        <button onclick="generatePDF()" class="btn btn-danger me-2">Download PDF</button>
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+    </div>
+
+    <div class="row align-items-center mb-0">
+        <div class="col-2 text-center">
+            <img src="{{ url_for('static', filename='img/up-seal.png') }}" alt="UP Seal" style="height: 80px;">
+        </div>
+        <div class="col-8 text-center">
+            <div style="font-size: 1.1rem; font-weight: bold;">COLLEGE OF AGRICULTURE AND FOOD SCIENCE</div>
+            <div style="font-size: 1rem;">UNIVERSITY OF THE PHILIPPINES LOS BAÑOS</div>
+            <div style="font-size: 0.85rem; margin-top: 4px;">Rm. 204, AG. Samonte Bldg., UP Los Baños, College, Laguna 4031 Philippines</div>
+            <div style="font-size: 0.85rem;">+63 49 536 2329 | cafs_ocs.uplb@up.edu.ph</div>
+            <div style="font-size: 1.1rem; font-weight: bold; margin-top: 10px;">OFFICE OF THE COLLEGE SECRETARY</div>
+            <h5 class="mt-2 mb-0">CHECKLIST</h5>
+        </div>
+        <div class="col-2 text-center">
+            <img src="{{ url_for('static', filename='img/cafs-logo-new.png') }}" alt="CAFS Logo" style="height: 80px;">
+        </div>
+    </div>
+    <div class="border-top border-dark mt-2 mb-4" style="border-width: 2px !important;"></div>
+
+    <div class="row mb-2 meta-row">
+        <div class="col-7"><strong>Name</strong>&nbsp;&nbsp;{{ student_name }}</div>
+        <div class="col-5 text-end"><strong>Student Number</strong>&nbsp;&nbsp;{{ student_no }}</div>
+    </div>
+    <div class="row mb-3 meta-row">
+        <div class="col-7"><strong>Degree</strong>&nbsp;&nbsp;Bachelor of Science in {{ degree_name }}</div>
+        <div class="col-5 text-end"><strong>Major</strong>&nbsp;&nbsp;{{ major }}</div>
+        <div class="col-12 mt-1"><strong>Adviser</strong>&nbsp;&nbsp;{{ adviser }}</div>
+    </div>
+
+    {% for year_key, semesters in curriculum.items() %}
+    <div class="year-title">{{ year_key }}</div>
+
+    {% set first_courses = semesters.get('FIRST SEMESTER') %}
+    {% set second_courses = semesters.get('SECOND SEMESTER') %}
+    {% set midyear_courses = semesters.get('MIDYEAR') %}
+
+    {% if first_courses or second_courses %}
+    <div class="row g-2">
+        <div class="col-6">
+            <div class="sem-title">FIRST SEMESTER</div>
+            <table class="table table-sm checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 42%">COURSE &amp; NUMBER</th>
+                        <th style="width: 12%" class="text-center">FINAL</th>
+                        <th style="width: 12%" class="text-center">CO/RVL</th>
+                        <th style="width: 22%" class="text-center">TERM</th>
+                        <th style="width: 12%" class="text-center">UNITS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in (first_courses or []) %}
+                    <tr>
+                        <td>{{ course.display_code if course.display_code else course.code }}</td>
+                        <td class="text-center">{{ course.final if course.final else '' }}</td>
+                        <td class="text-center">{{ course.co_rvl if course.co_rvl else '' }}</td>
+                        <td class="text-center">{{ course.term if course.term else '' }}</td>
+                        <td class="text-center">
+                            {% if course.units is number %}
+                                {{ '%.1f' % course.units }}
+                            {% else %}
+                                {{ course.units }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Total Row -->
+                    <tr>
+                        <td colspan="4" class="text-end" style="font-weight: bold;">TOTAL</td>
+                        <td class="text-center" style="font-weight: bold;">{{ semester_totals[year_key]['FIRST SEMESTER'] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-6">
+            <div class="sem-title">SECOND SEMESTER</div>
+            <table class="table table-sm checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 42%">COURSE &amp; NUMBER</th>
+                        <th style="width: 12%" class="text-center">FINAL</th>
+                        <th style="width: 12%" class="text-center">CO/RVL</th>
+                        <th style="width: 22%" class="text-center">TERM</th>
+                        <th style="width: 12%" class="text-center">UNITS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in (second_courses or []) %}
+                    <tr>
+                        <td>{{ course.display_code if course.display_code else course.code }}</td>
+                        <td class="text-center">{{ course.final if course.final else '' }}</td>
+                        <td class="text-center">{{ course.co_rvl if course.co_rvl else '' }}</td>
+                        <td class="text-center">{{ course.term if course.term else '' }}</td>
+                        <td class="text-center">
+                            {% if course.units is number %}
+                                {{ '%.1f' % course.units }}
+                            {% else %}
+                                {{ course.units }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Total Row -->
+                    <tr>
+                        <td colspan="4" class="text-end" style="font-weight: bold;">TOTAL</td>
+                        <td class="text-center" style="font-weight: bold;">{{ semester_totals[year_key]['SECOND SEMESTER'] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% elif midyear_courses %}
+    <div class="row g-2">
+        <div class="col-12">
+            <div class="sem-title">MIDYEAR</div>
+            <table class="table table-sm checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 42%">COURSE &amp; NUMBER</th>
+                        <th style="width: 12%" class="text-center">FINAL</th>
+                        <th style="width: 12%" class="text-center">CO/RVL</th>
+                        <th style="width: 22%" class="text-center">TERM</th>
+                        <th style="width: 12%" class="text-center">UNITS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in midyear_courses %}
+                    <tr>
+                        <td>{{ course.display_code if course.display_code else course.code }}</td>
+                        <td class="text-center">{{ course.final if course.final else '' }}</td>
+                        <td class="text-center">{{ course.co_rvl if course.co_rvl else '' }}</td>
+                        <td class="text-center">{{ course.term if course.term else '' }}</td>
+                        <td class="text-center">
+                            {% if course.units is number %}
+                                {{ '%.1f' % course.units }}
+                            {% else %}
+                                {{ course.units }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <!-- Total Row -->
+                    <tr>
+                        <td colspan="4" class="text-end" style="font-weight: bold;">TOTAL</td>
+                        <td class="text-center" style="font-weight: bold;">{{ semester_totals[year_key]['MIDYEAR'] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+    
+    <div class="mt-4 d-flex justify-content-end" style="font-size: 12px;">
+        <strong>TOTAL UNITS EARNED .......... {{ total_units_earned }} / {{ total_curriculum_units }}</strong>
+    </div>
+
+    <!-- Signatures -->
+    <div class="mt-5 pt-5 d-print-block">
+        <div class="d-flex justify-content-between text-center" style="font-size: 10px;">
+            <div style="width: 200px;">
+                <div style="border-bottom: 1px solid black; margin-bottom: 5px;">&nbsp;</div>
+                <strong>STUDENT'S SIGNATURE</strong>
+            </div>
+            <div style="width: 200px;">
+                <div style="border-bottom: 1px solid black; margin-bottom: 5px;">&nbsp;</div>
+                <strong>ADVISER'S SIGNATURE</strong>
+            </div>
+            <div style="width: 200px;">
+                <div style="border-bottom: 1px solid black; margin-bottom: 5px;">&nbsp;</div>
+                <strong>COLLEGE SECRETARY</strong>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function generatePDF() {
+        const element = document.querySelector('.checklist-container');
+        const opt = {
+            margin:       [5, 5, 5, 5],
+            filename:     'Checklist_{{ student_no }}.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Hide buttons temporarily
+        const noPrintElements = document.querySelectorAll('.d-print-none');
+        noPrintElements.forEach(el => el.style.display = 'none');
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            noPrintElements.forEach(el => el.style.display = 'flex');
+        });
+    }
+</script>
+{% endblock %}

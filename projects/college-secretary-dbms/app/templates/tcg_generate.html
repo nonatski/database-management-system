@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Generate TCG{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Generate True Copy of Grades</h2>
+  <form action="{{ url_for('main.generate_tcg_post') }}" method="POST" class="row g-3">
+    <div class="col-md-6">
+      <label for="student_id" class="form-label">Student ID</label>
+      <input type="text" id="student_id" name="student_id" class="form-control" placeholder="Enter student ID" required>
+    </div>
+    <div class="col-md-6">
+      <label for="term" class="form-label">TERM (Semester)</label>
+      <input type="text" id="term" name="term" class="form-control" placeholder="e.g., FIRST20242025, 2ND20242025, MYR2025" required>
+    </div>
+    <div class="col-md-12">
+      <label for="remarks" class="form-label">Remarks</label>
+      <textarea id="remarks" name="remarks" class="form-control" rows="3" placeholder="Enter remarks (e.g., For transfer out)"></textarea>
+    </div>
+    <div class="col-12">
+      <button type="submit" class="btn btn-primary">Generate TCG</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
